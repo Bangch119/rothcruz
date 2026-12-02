@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it using these metadata."
-title: "rothcruz: Rothermel surface fire and crown fire spread models verified against the BehavePlus engine"
-version: 0.2.0
+title: "rothcruz: reproducible wildfire spread calculations in Python that separate the published equations from the BehavePlus engine"
+version: 0.3.0
 license: BSD-3-Clause
 doi: 10.5281/zenodo.23387345   # concept DOI: all versions
 abstract: >-
@@ -9,7 +9,7 @@ abstract: >-
   spread models of Rothermel (1991), Cruz et al. (2005) and Scott and Reinhardt (2001). Every calculation runs in a
   published mode that follows the original equations or in an engine-compatible mode that reproduces the BehavePlus
   calculation engine, and each difference is documented. Verified case by case against the engine (firelab/behave,
-  commit d4acc8a).
+  commits d4acc8a and 836a0ed).
 keywords:
   - wildfire
   - fire behaviour
@@ -28,7 +28,7 @@ authors:
     email: bangch@kyungnam.ac.kr
     affiliation: "Department of Fire and Safety Engineering, Kyungnam University, Republic of Korea"
 repository-code: "https://github.com/bangch119/rothcruz"
-date-released: 2026-10-16
+date-released: 2026-12-15
 references:
   - type: data
     title: "Reference outputs of the BehavePlus calculation engine for verifying Rothermel surface and crown fire implementations"
@@ -37,5 +37,5 @@ references:
         given-names: Seonghyeok
       - family-names: Bang
         given-names: Changhoon
-    version: 1.0.0
-    doi: 10.5281/zenodo.23386397
+    version: 1.1.0
+    doi: 10.5281/zenodo.23386397   # concept DOI: all versions

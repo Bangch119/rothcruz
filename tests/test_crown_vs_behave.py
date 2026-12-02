@@ -26,7 +26,7 @@ def test_crown_vs_behaveplus():
         w_i = max(w_i, _rel(r["crown_I"], g.crown_ib_kwm))
         mism += int((r["fire_type"] != g.fire_type.values).sum())
     assert set(ref.fire_type) == {0, 1, 2, 3}       # all four regimes exercised
-    assert w_s < 1e-5 and w_c < 1e-6 and w_i < 1e-4 and mism == 0
+    assert w_s < 1e-6 and w_c < 1e-6 and w_i < 1e-6 and mism == 0, (w_s, w_c, w_i)
 
 
 def test_van_wagner_analytic():

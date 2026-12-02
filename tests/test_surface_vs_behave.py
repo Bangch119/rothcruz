@@ -23,7 +23,7 @@ def test_surface_vs_behaveplus():
                       g.mlh / 100, g.mlw / 100, g.wind_mph * 88.0, g.slope_pct / 100, options=BEHAVE_COMPAT)
         for k, col in [("ros", "ros_ftmin"), ("ib", "ib_btufts"), ("ir", "ir_btuft2min"), ("flame", "fl_ft")]:
             worst = max(worst, _rel(r[k], g[col]))
-    assert worst < 1e-5, worst
+    assert worst < 1e-6, worst
 
 
 def test_steep_slope_cap_reproduces_engine():

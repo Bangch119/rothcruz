@@ -12,14 +12,16 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 
 CURING = ("exact", "behaveplus")
-WIND_LIMITS = ("none", "midflame", "effective")
+WIND_LIMITS = ("none", "midflame", "effective", "effective_andrews2013")
 FUEL_TABLES = ("published", "engine")
 
 
 @dataclass(frozen=True)
 class ModelOptions:
     curing: str = "exact"                  # D1  "exact": (1.20 - M)/0.90   "behaveplus": 1.333 - 1.11 M
-    wind_limit: str = "none"               # D6  "none" | "midflame" (cap midflame wind) | "effective" (cap effective wind, Rothermel 1972)
+    wind_limit: str = "none"               # D6  "none" (recommended, Andrews et al. 2013) | "midflame" (cap midflame wind at 0.9 I_R)
+                                           #     | "effective" (cap effective wind at 0.9 I_R, Rothermel 1972; the engine's option)
+                                           #     | "effective_andrews2013" (cap effective wind at the corrected limit 96.8 I_R^(1/3))
     fuel_table: str = "published"          # D9  "published": Albini (1976) live SAV of FM7 = 1550   "engine": 1500
     override_crown_ratio: bool = False     # D2  True: ignore a user crown ratio and use (CH - CBH)/CH, as the engine does
     van_wagner_limits: bool = False        # D5  True: FMC >= 30 %, CBH >= 0.1 m in the critical intensity, as the engine does

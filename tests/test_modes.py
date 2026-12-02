@@ -96,3 +96,18 @@ def test_crown_slope_d10():
         at = crown_fire(**{**kw, "wind20_kmh": float(o)}, slope_pct=slope)
         assert float(at["crown_ros"]) == pytest.approx(3.0 / 0.15, rel=1e-6)
     assert float(scott_reinhardt(**kw, slope_pct=30.0)["o_active_kmh"]) < float(scott_reinhardt(**kw, slope_pct=0.0)["o_active_kmh"])
+
+
+def test_corrected_wind_limit_andrews2013():
+    """Corrected limit U = 96.8 I_R^(1/3) (Andrews et al. 2013; Andrews 2018, sec. 3.2.7) on the effective wind."""
+    import numpy as np
+    from rothcruz import PUBLISHED, fuel_model, rothermel
+    o = PUBLISHED.replace(wind_limit="effective_andrews2013"); fm = fuel_model(101)
+    a = (.06, .07, .08, 1.0, 1.3)
+    ir = float(rothermel(fm, *a, 0.0, 0.0)["ir"]); u_lim = 96.8 * ir ** (1.0 / 3.0)
+    at_limit = float(rothermel(fm, *a, u_lim, 0.0)["ros"])
+    far = rothermel(fm, *a, 20 * u_lim, 0.3, options=o)
+    assert bool(far["wind_limited"]) and float(far["ros"]) == pytest.approx(at_limit, rel=1e-12)
+    below = rothermel(fm, *a, 0.5 * u_lim, 0.0, options=o)
+    assert not bool(below["wind_limited"]) and float(below["ros"]) == pytest.approx(float(rothermel(fm, *a, 0.5 * u_lim, 0.0)["ros"]), rel=1e-12)
+    assert u_lim > 0.9 * ir            # for low reaction intensity the corrected limit is far less restrictive

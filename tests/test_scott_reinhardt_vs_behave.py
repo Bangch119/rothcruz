@@ -30,4 +30,4 @@ def run(path=REF):
 def test_scott_reinhardt_vs_behaveplus():
     worst, mism, bad = run()
     assert mism == 0, bad
-    assert worst["cfb"] < 1e-5 and worst["final_ros"] < 1e-5 and worst["o_active"] < 1e-6 and worst["final_ib"] < 1e-4, worst
+    assert worst["cfb"] < 1e-6 and worst["final_ros"] < 1e-6 and worst["o_active"] < 1e-6 and worst["final_ib"] < 1e-6, worst

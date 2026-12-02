@@ -117,8 +117,9 @@ def rothermel(fm: FuelModel, m1, m10, m100, mlh, mlw,
 
     options : ModelOptions, a mode name ("published", "behave_compat") or None (= published).
               Used here: curing ("exact" (1.20 - Mlh)/0.90 or "behaveplus" 1.333 - 1.11*Mlh),
-              wind_limit ("none", "midflame": cap the midflame wind at 0.9*I_R, "effective": cap the effective wind,
-              as in Rothermel 1972) and cap_slope_factor.  The fuel model itself is chosen by the caller
+              wind_limit ("none", "midflame": cap the midflame wind at 0.9*I_R, "effective": cap the effective wind
+              at 0.9*I_R as in Rothermel 1972, "effective_andrews2013": cap the effective wind at the corrected limit
+              96.8*I_R**(1/3) of Andrews et al. 2013, as given by Andrews 2018, section 3.2.7) and cap_slope_factor.  The fuel model itself is chosen by the caller
               (see fuel_model()).
 
     Returns dict with ros (ft/min), ir (Btu/ft2/min), hpa (Btu/ft2),
@@ -192,7 +193,9 @@ def rothermel(fm: FuelModel, m1, m10, m100, mlh, mlw,
     def eta_m(mf, mx):
         r = np.clip(_safe_div(mf, mx), 0, 1)
         r = np.where(mx > 0, r, 1.0)
-        return 1 - 2.59 * r + 5.11 * r ** 2 - 3.52 * r ** 3
+        # The polynomial is zero at r = 1 only in exact arithmetic; set it to exactly 0 at and above extinction
+        # (in floating point it leaves about 1e-16, which gave reaction intensities of order 1e-12 where the engine gives 0).
+        return np.where(r >= 1.0, 0.0, 1 - 2.59 * r + 5.11 * r ** 2 - 3.52 * r ** 3)
     eta_s = min(0.174 * S_E ** -0.19, 1.0)
 
     # --- reaction velocity (Albini A-exponent)
@@ -211,6 +214,7 @@ def rothermel(fm: FuelModel, m1, m10, m100, mlh, mlw,
     B = 0.02526 * np.power(sigma, 0.54)
     E = 0.715 * np.exp(-3.59e-4 * sigma)
     u_lim = 0.9 * ir                                   # Rothermel (1972) wind speed limit (ft/min)
+    u_eff = np.cbrt(np.maximum(ir, 0.0)) * 96.8 if o.wind_limit == "effective_andrews2013" else u_lim
     if o.wind_limit == "midflame":
         U = np.minimum(U, u_lim)
     rel_term = np.power(np.maximum(rel, 1e-12), -E)
@@ -220,8 +224,8 @@ def rothermel(fm: FuelModel, m1, m10, m100, mlh, mlw,
         phi_s = np.where(phi_s > 0, np.minimum(phi_s, u_lim), phi_s)
     phi_e = phi_w + phi_s
     wind_limited = np.zeros(shape, bool)
-    if o.wind_limit == "effective":                     # limit the effective wind speed: phi_E <= C * u_lim^B * rel^-E
-        cap = C * np.power(np.maximum(u_lim, 0.0), B) * rel_term
+    if o.wind_limit in ("effective", "effective_andrews2013"):   # limit the effective wind speed: phi_E <= C * U_lim^B * rel^-E
+        cap = C * np.power(np.maximum(u_eff, 0.0), B) * rel_term
         wind_limited = phi_e > cap
         phi_e = np.minimum(phi_e, cap)
 

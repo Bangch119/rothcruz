@@ -31,3 +31,15 @@ def test_worked_example_reproduces_the_paper():
     assert out["f_r91"] == pytest.approx(7.23, abs=5e-3) and out["f_c05"] == pytest.approx(1.33, abs=5e-3)
     assert out["m_s"] == pytest.approx(51.4, abs=0.05)
     assert (out["torching"], out["crowning"]) == (12, 2) and out["cfb"] == pytest.approx(0.32, abs=5e-3)
+
+
+def test_crown_fraction_edge_cases():
+    import math
+    from rothcruz import classify_crown_fraction, required_crown_fraction
+    assert required_crown_fraction(10.0, [2.0, 2.0], [12.0, 12.0]) == 0.8
+    assert math.isnan(required_crown_fraction(10.0, [5.0], [5.0]))          # crown rate equal to surface rate
+    assert math.isnan(required_crown_fraction(10.0, [5.0], [4.0]))          # crown rate below surface rate
+    f = required_crown_fraction(1.0, [2.0], [12.0])                          # observation below the surface rate
+    assert f < 0 and classify_crown_fraction(f).startswith("surface spread alone")
+    assert classify_crown_fraction(required_crown_fraction(30.0, [2.0], [12.0])).startswith("the selected")
+    assert classify_crown_fraction(math.nan).startswith("undefined")

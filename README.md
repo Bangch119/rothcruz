@@ -5,8 +5,9 @@
 Rothermel surface fire spread model and crown fire models in Python, verified case by case against the
 official BehavePlus calculation engine ([firelab/behave](https://github.com/firelab/behave)).
 
-**Version 0.2.0.** The verification suite passes and the `published` / `behave_compat` modes work. Documentation is
-this README and `docs/divergences.md`.
+**Version 0.3.0.** Python >= 3.9, NumPy >= 1.21. Documentation is this README and `docs/divergences.md`; the analyses
+added for the software paper are in `paper/revision/`. `python examples/snippet.py` prints the values of the code
+example in the paper.
 
 ## What it computes
 
@@ -66,31 +67,36 @@ out_limit  = crown_fire(165, 4, 5, 6, 30, 90, 100, 25.0, 20.0, 2.0, 0.15, 50, 15
 | `override_crown_ratio=True` | a user crown ratio is replaced by (CH - CBH)/CH | D2 |
 | `engine_constants=True` | the engine's unit constants and classification order | D3, D4, D8 |
 | `van_wagner_limits=True` | FMC at least 30 %, CBH at least 0.1 m | D5 |
-| `wind_limit` | `"none"` (both presets), `"midflame"`, `"effective"` | D6 |
+| `wind_limit` | `"none"` (both presets), `"midflame"`, `"effective"` (Rothermel 1972), `"effective_andrews2013"` (96.8 I_R^(1/3)) | D6 |
 | `cap_slope_factor=True` | slope factor capped at 0.9 I_R (very steep slopes) | D7 |
 | `fuel_table="engine"` | live SAV of fuel model 7 is 1500, not Albini's 1550 | D9 |
 | `crown_slope=False` | crown fire spread rate without slope (also Rothermel's rule for runs across uneven terrain) | D10 |
 
 ## Verification against the engine
 
-`pip install -e ".[test]" && pytest` compares the code with outputs of the engine at a pinned commit
-(`tests/reference/README.md` explains how they were generated). The reference data, drivers and a script that regenerates
-them byte for byte are archived as a dataset: https://doi.org/10.5281/zenodo.23386397
+`pip install -e ".[test]" && pytest` compares the code with outputs of the engine at two pinned commits, d4acc8a and
+836a0ed (`tests/reference/README.md` explains how they were generated). Every output must satisfy
+|a - b| <= 1e-6 |b| + 1e-9, where b is the engine value; the absolute term covers zero references. The reference data,
+drivers and build commands are archived as a dataset: https://doi.org/10.5281/zenodo.23386397
 
-| Quantity | Cases | Largest relative difference |
+| Set | Cases | Largest relative difference in spread rate |
 |---|---|---|
-| Surface fire spread rate | 7,632 | 2.6e-6 |
-| Crown fire spread rate (Rothermel 1991) | 5,265 | 6.1e-9 |
-| Scott and Reinhardt final spread rate | 33,696 | 4.5e-6 |
-| Fire type (surface, torching, conditional, crowning) | 38,961 | identical in all cases |
+| Surface fire grid | 7,632 | 4.9e-9 |
+| Crown fire grid (Rothermel 1991) | 5,265 | 6.1e-9 |
+| Scott and Reinhardt grid (final spread rate) | 33,696 | 1.8e-7 |
+| Surface boundary cases (836a0ed) | 954 | within tolerance |
+| Crown fire thresholds (836a0ed) | 11,700 | within tolerance |
+| Wind limit enabled (836a0ed) | 9,540 | within tolerance |
+| Fire type (surface, torching, conditional, crowning) | 50,661 | identical in all cases |
 | Slope factor cap at very steep slopes | 18 | within 1e-3 (the reference prints two decimals) |
 
-All of these use `BEHAVE_COMPAT`. The wind-limit options cannot be compared with the engine (it cannot enable the limit);
-they are tested analytically (`tests/test_modes.py`).
+All of these use `BEHAVE_COMPAT` (the wind-limit set with `wind_limit="effective"`). Values near 5e-9 are the nine
+significant digits of the reference files. Published mode is checked against Andrews (2018, Table 8) and the worked
+examples of Cruz et al. (2005); see `paper/revision/README.md`.
 
 ## AI assistance
 
-Parts of the code, tests and documentation were developed with the assistance of an AI model.
+Parts of the code, tests and documentation were developed with the assistance of an AI model (Claude, Anthropic).
 The authors reviewed the code, verified it against the engine outputs above, and are responsible for it.
 
 ## Citation and license
